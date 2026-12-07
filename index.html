@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<title>ตัวช่วยสร้างข้อความ</title>
+<style>
+:root{color-scheme:light;--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#64748b;--line:#dce4ef;--blue:#2563eb;--blue2:#1d4ed8;--red:#dc2626;--green:#15803d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+header{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:white;padding:25px 16px 28px}
+.wrap{max-width:850px;margin:auto;padding:0 14px}h1{font-size:1.45rem;margin:0 0 5px}header p{margin:0;color:#eaf1ff;font-size:.95rem}
+main{padding:18px 0 40px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:15px;box-shadow:0 3px 14px #0f172a08}
+h2{font-size:1.08rem;margin:0 0 13px}.hint{font-size:.88rem;color:var(--muted);margin:5px 0 12px}
+label{display:block;font-weight:650;font-size:.92rem;margin:12px 0 5px}
+input,textarea,select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:11px 12px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:155px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer}
+button:focus,input:focus,textarea:focus,select:focus{outline:3px solid #93c5fd;outline-offset:1px}
+.primary{background:var(--blue);color:white}.primary:active{background:var(--blue2)}
+.secondary{background:#e8efff;color:#1e40af}.danger{background:#fee2e2;color:#991b1b}.neutral{background:#eef2f7;color:#334155}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row .fit{flex:0 0 auto}
+.template-list{display:grid;gap:8px}.template{border:1px solid var(--line);border-radius:11px;padding:11px;display:flex;gap:10px;align-items:center}
+.template .name{font-weight:650;flex:1;min-width:0;overflow-wrap:anywhere}.template button{padding:8px 10px}
+.output{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:14px;min-height:110px}
+.small{font-size:.82rem;color:var(--muted)}.status{min-height:22px;color:var(--green);font-size:.9rem;margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:12px}
+@media(min-width:650px){.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.grid .card{margin:0}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>ตัวช่วยสร้างข้อความ</h1><p>จัดเก็บข้อความต้นแบบส่วนตัว เติมวันที่และเวลา แล้วคัดลอกไปใช้งาน</p></div></header>
+<main class="wrap">
+<div class="grid">
+<section class="card">
+<h2>ข้อความต้นแบบ</h2>
+<p class="hint">เลือกข้อความที่ต้องการใช้ หรือสร้างต้นแบบของคุณเอง</p>
+<div id="templates" class="template-list"></div>
+<div class="row" style="margin-top:12px"><button class="primary" id="newBtn">＋ เพิ่มข้อความต้นแบบ</button></div>
+</section>
+<section class="card">
+<h2 id="formTitle">เพิ่มข้อความต้นแบบ</h2>
+<label for="templateName">ชื่อข้อความ</label>
+<input id="templateName" maxlength="80" placeholder="เช่น รายงานประจำวัน">
+<label for="templateBody">เนื้อหาข้อความ</label>
+<textarea id="templateBody" placeholder="พิมพ์ข้อความที่ต้องการ...&#10;&#10;ตัวแปรที่ใช้ได้: {date} {time} {datetime} {day}"></textarea>
+<p class="hint">ตัวแปร: <b>{date}</b> วันที่ พ.ศ. · <b>{time}</b> เวลา · <b>{datetime}</b> วันที่และเวลา · <b>{day}</b> วันในสัปดาห์</p>
+<div class="row"><button class="primary" id="saveBtn">บันทึกต้นแบบ</button><button class="neutral" id="cancelBtn">ล้างฟอร์ม</button></div>
+<div class="status" id="formStatus" aria-live="polite"></div>
+</section>
+</div>
+<section class="card" style="margin-top:15px">
+<h2>สร้างข้อความ</h2>
+<label for="chosenTemplate">เลือกต้นแบบ</label>
+<select id="chosenTemplate"></select>
+<div class="row" style="margin-top:12px"><button class="primary" id="generateBtn">สร้างข้อความพร้อมวันที่และเวลา</button></div>
+<label for="result">ผลลัพธ์</label>
+<div id="result" class="output" aria-live="polite">ข้อความที่สร้างจะแสดงตรงนี้</div>
+<div class="row" style="margin-top:12px"><button class="primary" id="copyBtn">คัดลอกข้อความ</button><button class="neutral" id="clearResultBtn">ล้างผลลัพธ์</button></div>
+<div class="status" id="copyStatus" aria-live="polite"></div>
+</section>
+<section class="card">
+<h2>สำรองข้อมูลต้นแบบ</h2>
+<p class="hint">ข้อมูลจะเก็บในเบราว์เซอร์ของอุปกรณ์นี้เท่านั้น หากเปลี่ยนเครื่องหรือเบราว์เซอร์ให้ส่งออกไฟล์สำรองไว้</p>
+<div class="row"><button class="secondary" id="exportBtn">ส่งออกข้อมูล JSON</button><button class="secondary" id="importBtn">นำเข้าข้อมูล JSON</button></div>
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+<p class="small">หมายเหตุ: ผู้ใช้แต่ละคนจะมีรายการต้นแบบแยกกัน ไม่ได้เห็นหรือแก้ไขข้อมูลของผู้อื่น</p>
+</section>
+</main>
+<footer>ทำงานภายในเบราว์เซอร์ · ไม่ส่งข้อความอัตโนมัติ · ไม่มีการเก็บข้อมูลบนเซิร์ฟเวอร์</footer>
+<script>
+(() => {
+'use strict';
+const STORAGE_KEY='personal_text_generator_v1';
+const $=id=>document.getElementById(id);
+const sample=[{id:'sample-report',name:'ตัวอย่างรายงาน',body:'เรียน ผู้บังคับบัญชา\\n\\nขอรายงานผลการปฏิบัติงานประจำวันที่ {date} เวลา {time}\\n\\nจึงเรียนมาเพื่อโปรดทราบ'}];
+let templates=load(),editingId=null;
+function load(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY));return Array.isArray(x)?x:sample.slice()}catch{return sample.slice()}}
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(templates))}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ $('templates').innerHTML=templates.length?templates.map(t=>`<div class="template"><div class="name">${escapeHtml(t.name)}</div><button class="secondary" data-action="use" data-id="${escapeHtml(t.id)}">เลือก</button><button class="neutral" data-action="edit" data-id="${escapeHtml(t.id)}">แก้ไข</button><button class="danger" data-action="delete" data-id="${escapeHtml(t.id)}">ลบ</button></div>`).join(''):'<p class="hint">ยังไม่มีต้นแบบ กดเพิ่มข้อความต้นแบบเพื่อเริ่มต้น</p>';
+ $('chosenTemplate').innerHTML=templates.map(t=>`<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
+}
+function resetForm(){editingId=null;$('formTitle').textContent='เพิ่มข้อความต้นแบบ';$('templateName').value='';$('templateBody').value='';$('saveBtn').textContent='บันทึกต้นแบบ'}
+$('newBtn').addEventListener('click',resetForm);$('cancelBtn').addEventListener('click',resetForm);
+$('saveBtn').addEventListener('click',()=>{
+ const name=$('templateName').value.trim(),body=$('templateBody').value;
+ if(!name||!body.trim()){$('formStatus').textContent='กรุณากรอกชื่อและเนื้อหาข้อความ';return}
+ if(editingId){templates=templates.map(t=>t.id===editingId?{...t,name,body}:t)}else{templates.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,body})}
+ persist();render();resetForm();$('formStatus').textContent='บันทึกเรียบร้อยแล้ว';
+});
+$('templates').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-action]');if(!b)return;
+ const t=templates.find(x=>x.id===b.dataset.id);if(!t)return;
+ if(b.dataset.action==='use'){$('chosenTemplate').value=t.id;$('generateBtn').click()}
+ if(b.dataset.action==='edit'){editingId=t.id;$('formTitle').textContent='แก้ไขข้อความต้นแบบ';$('templateName').value=t.name;$('templateBody').value=t.body;$('saveBtn').textContent='บันทึกการแก้ไข';$('formStatus').textContent=''}
+ if(b.dataset.action==='delete'){if(confirm(`ต้องการลบ "${t.name}" หรือไม่?`)){templates=templates.filter(x=>x.id!==t.id);persist();render();if(editingId===t.id)resetForm()}}
+});
+function thaiDate(d){return new Intl.DateTimeFormat('th-TH',{day:'2-digit',month:'long',year:'numeric',timeZone:'Asia/Bangkok'}).format(d)}
+function thaiTime(d){return new Intl.DateTimeFormat('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Asia/Bangkok'}).format(d)}
+function generate(){
+ const t=templates.find(x=>x.id===$('chosenTemplate').value);if(!t){$('result').textContent='กรุณาเพิ่มหรือเลือกข้อความต้นแบบก่อน';return}
+ const d=new Date(),date=thaiDate(d),time=thaiTime(d),day=new Intl.DateTimeFormat('th-TH',{weekday:'long',timeZone:'Asia/Bangkok'}).format(d);
+ $('result').textContent=t.body.replaceAll('{date}',date).replaceAll('{time}',time).replaceAll('{datetime}',date+' เวลา '+time).replaceAll('{day}',day);
+ $('copyStatus').textContent='';
+}
+$('generateBtn').addEventListener('click',generate);
+$('copyBtn').addEventListener('click',async()=>{
+ const value=$('result').textContent;if(!value||value==='ข้อความที่สร้างจะแสดงตรงนี้'){$('copyStatus').textContent='ยังไม่มีข้อความให้คัดลอก';return}
+ try{await navigator.clipboard.writeText(value);$('copyStatus').textContent='คัดลอกข้อความแล้ว'}catch{
+ const ta=document.createElement('textarea');ta.value=value;document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();$('copyStatus').textContent=ok?'คัดลอกข้อความแล้ว':'ไม่สามารถคัดลอกอัตโนมัติ กรุณาเลือกข้อความแล้วคัดลอก';
+ }
+});
+$('clearResultBtn').addEventListener('click',()=>{$('result').textContent='ข้อความที่สร้างจะแสดงตรงนี้';$('copyStatus').textContent=''});
+$('exportBtn').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify(templates,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='text-templates-backup.json';a.click();URL.revokeObjectURL(url);
+});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const data=JSON.parse(await file.text());if(!Array.isArray(data)||!data.every(t=>t&&typeof t.name==='string'&&typeof t.body==='string'))throw Error();
+ if(confirm('การนำเข้าจะแทนที่ต้นแบบปัจจุบัน ต้องการดำเนินการต่อหรือไม่?')){templates=data.map(t=>({id:String(t.id||Date.now()+Math.random()),name:t.name,body:t.body}));persist();render();resetForm();alert('นำเข้าข้อมูลเรียบร้อย')}
+ }catch{alert('ไฟล์ไม่ถูกต้อง กรุณาเลือกไฟล์สำรอง JSON ที่ส่งออกจากโปรแกรมนี้')}
+ e.target.value='';
+});
+render();
+})();
+</script>
+</body>
+</html>
