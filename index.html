@@ -240,7 +240,6 @@ button:disabled {
   font-size: 12px;
   margin: 3px;
 }
-
 </style>
 </head>
 
@@ -255,6 +254,11 @@ button:disabled {
 
   <!-- PAGE 1: USE -->
   <section id="usePage" class="page active">
+
+    <!-- LINE CONNECTION STATUS -->
+    <div id="liffStatus" class="status">
+      กำลังเชื่อมต่อ LINE...
+    </div>
 
     <div class="card">
       <h2>เลือกแม่แบบข้อความ</h2>
@@ -296,7 +300,6 @@ button:disabled {
     </div>
 
   </section>
-
 
   <!-- PAGE 2: SETTINGS -->
   <section id="settingsPage" class="page">
@@ -362,7 +365,6 @@ button:disabled {
 
 </main>
 
-
 <!-- BOTTOM NAVIGATION -->
 <nav class="nav">
   <div class="nav-inner">
@@ -381,7 +383,6 @@ button:disabled {
   </div>
 </nav>
 
-
 <script>
 
 // ========================================
@@ -389,7 +390,9 @@ button:disabled {
 // ========================================
 
 const LIFF_ID = "2013045298-wgIOlgrd";
+
 const STORAGE_KEY = "my_line_templates_v2";
+const OLD_STORAGE_KEY = "my_line_templates";
 
 let templates = loadTemplates();
 let editingId = null;
@@ -428,19 +431,37 @@ function showPage(page) {
 // ========================================
 
 function loadTemplates() {
+
   try {
-    const data = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
 
-    return Array.isArray(data) ? data : [];
+    const current = localStorage.getItem(STORAGE_KEY);
 
-  } catch {
+    const old = localStorage.getItem(OLD_STORAGE_KEY);
+
+    const currentData = current ? JSON.parse(current) : null;
+
+    const oldData = old ? JSON.parse(old) : [];
+
+    if (Array.isArray(currentData)) {
+      return currentData;
+    }
+
+    if (Array.isArray(oldData)) {
+      return oldData;
+    }
+
+    return [];
+
+  } catch (error) {
+
+    console.error("Storage error:", error);
+
     return [];
   }
 }
 
 function saveData() {
+
   localStorage.setItem(
     STORAGE_KEY,
     JSON.stringify(templates)
@@ -512,6 +533,7 @@ function saveTemplate() {
   const content = document.getElementById("templateContent").value;
 
   if (!name || !content.trim()) {
+
     document.getElementById("formStatus").textContent =
       "กรุณากรอกชื่อและเนื้อหาแม่แบบ";
 
@@ -606,7 +628,8 @@ function renderTemplates() {
 
   if (templates.length === 0) {
 
-    useList.textContent = "ยังไม่มีแม่แบบ กรุณาเพิ่มแม่แบบในหน้าตั้งค่า";
+    useList.textContent =
+      "ยังไม่มีแม่แบบ กรุณาเพิ่มแม่แบบในหน้าตั้งค่า";
 
     manageList.textContent = "ยังไม่มีแม่แบบ";
 
@@ -688,7 +711,9 @@ async function copyText() {
   const text = document.getElementById("result").value;
 
   if (!text.trim()) {
+
     alert("ไม่มีข้อความให้คัดลอก");
+
     return;
   }
 
@@ -793,6 +818,12 @@ async function importData(event) {
 async function initializeLiff() {
 
   const status = document.getElementById("liffStatus");
+  const button = document.getElementById("sendButton");
+
+  button.disabled = true;
+
+  status.className = "status";
+  status.textContent = "กำลังเชื่อมต่อ LINE...";
 
   try {
 
@@ -814,8 +845,10 @@ async function initializeLiff() {
 
     const context = liff.getContext();
 
-    chatAvailable = context &&
-      ["utou", "group", "room"].includes(context.type);
+    chatAvailable = Boolean(
+      context &&
+      ["utou", "group", "room"].includes(context.type)
+    );
 
     if (chatAvailable) {
 
@@ -824,7 +857,7 @@ async function initializeLiff() {
       status.textContent =
         "เชื่อมต่อ LINE แล้ว พร้อมส่งข้อความ";
 
-      document.getElementById("sendButton").disabled = false;
+      button.disabled = false;
 
     } else {
 
@@ -836,7 +869,10 @@ async function initializeLiff() {
 
   } catch (error) {
 
-    console.error(error);
+    console.error("LIFF initialization error:", error);
+
+    liffReady = false;
+    chatAvailable = false;
 
     status.className = "status warn";
 
@@ -891,7 +927,7 @@ async function sendToLine() {
 
   } catch (error) {
 
-    console.error(error);
+    console.error("Send message error:", error);
 
     status.textContent =
       "ส่งไม่สำเร็จ กรุณาเปิด LIFF ใหม่จากห้องแชท และตรวจสอบสิทธิ์ chat_message.write";
