@@ -39,9 +39,9 @@ button:disabled{opacity:.4;cursor:default}
 .pri{flex:1;background:var(--ac);color:#03200e;border:0;border-radius:10px;padding:13px;font-weight:700}
 .sc{border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:10px;padding:11px 16px}
 .nm,textarea{width:100%;font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px;margin-bottom:8px}
-textarea{resize:vertical;min-height:84px}
+textarea{resize:vertical;min-height:150px}
 .nm{font-weight:600}
-.row{display:flex;gap:8px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tg{background:none;border:1px solid var(--gt);color:var(--gt);border-radius:8px;padding:5px 10px;font-size:14px}
 .del{margin-left:auto;background:none;border:0;color:var(--dg);padding:5px 4px;font-size:14px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14201a;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -71,7 +71,7 @@ textarea{resize:vertical;min-height:84px}
 
   <!-- หน้าตั้งค่าแม่แบบ -->
   <section id="v-set" hidden>
-    <div class="blk mu">ใส่แท็ก {วันที่} และ {เวลา} ในข้อความ ระบบจะแทนด้วยวันที่และเวลาปัจจุบันตอนส่ง การแก้ไขบันทึกอัตโนมัติ</div>
+    <div class="blk mu">ใส่แท็ก {วันที่} (7 ธันวาคม 2569) {วันที่ย่อ} (7 ธ.ค. 2569) และ {เวลา} (14.30 น.) ในข้อความ ระบบจะแทนด้วยวันที่และเวลาปัจจุบันตอนส่ง การแก้ไขบันทึกอัตโนมัติ</div>
     <div id="list"></div>
     <div class="bar"><button class="pri" id="add">เพิ่มแม่แบบ</button></div>
   </section>
@@ -79,15 +79,24 @@ textarea{resize:vertical;min-height:84px}
 <div id="toast"></div>
 
 <script>
-const LIFF_ID='2013045298-wgIOlgrd',KEY='lm1';
+const LIFF_ID='2013045298-wgIOlgrd',KEY='lm2';
 const MO=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DEF=()=>[
-  {id:uid(),name:'รายงานเวลา',text:'รายงาน ณ วันที่ {วันที่} เวลา {เวลา}'},
-  {id:uid(),name:'เข้างาน',text:'เข้างาน\nวันที่ {วันที่}\nเวลา {เวลา}'},
-  {id:uid(),name:'เลิกงาน',text:'เลิกงาน\nวันที่ {วันที่}\nเวลา {เวลา}'}
+  {id:uid(),name:'รายงานออกตรวจ',text:[
+    'เรียน ผู้บังคับบัญชา',
+    '    สภ.สนม จว.สุรินทร์',
+    '    วันนี้ {วันที่ย่อ} เวลา {เวลา}',
+    'จ.ส.ต.วรศักดิ์  เพิ่มผล,',
+    'จ.ส.ต.จิรายุ  ขจัดโรคา',
+    'ปฏิบัติหน้าที่สายตรวจรถจักรยานยนต์',
+    'ว.4 ในเขตรับผิดชอบ จุดเสี่ยง',
+    'จุดล่อเเหลม เหตุการณ์ทั่วไปปกติ',
+    '    จึงเรียนมาเพื่อโปรดทราบ'
+  ].join('\n')}
 ];
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -101,12 +110,12 @@ function now(){
   new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
     .formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
   let m=+p.minute; if(S.round)m=Math.floor(m/10)*10;
-  return{d:`${+p.day} ${MO[p.month-1]} ${+p.year+543}`,t:`${p.hour}.${String(m).padStart(2,'0')} น.`};
+  return{d:`${+p.day} ${MO[p.month-1]} ${+p.year+543}`,d2:`${+p.day} ${MS[p.month-1]} ${+p.year+543}`,t:`${p.hour}.${String(m).padStart(2,'0')} น.`};
 }
 function out(){
   const t=cur(); if(!t)return'';
   const n=now();
-  return t.text.replace(/\{วันที่\}/g,n.d).replace(/\{เวลา\}/g,n.t);
+  return t.text.replace(/\{วันที่\}/g,n.d).replace(/\{วันที่ย่อ\}/g,n.d2).replace(/\{เวลา\}/g,n.t);
 }
 
 function rMain(){
@@ -122,7 +131,7 @@ function rPv(){
   $('#send').disabled=$('#cp').disabled=!o;
 }
 function rSet(){
-  $('#list').innerHTML=S.tpls.map(t=>`<div class="blk" data-id="${t.id}"><input class="nm" value="${esc(t.name)}" placeholder="ชื่อแม่แบบ"><textarea placeholder="พิมพ์ข้อความ">${esc(t.text)}</textarea><div class="row"><button class="tg" data-t="{วันที่}">+ {วันที่}</button><button class="tg" data-t="{เวลา}">+ {เวลา}</button><button class="del">ลบ</button></div></div>`).join('');
+  $('#list').innerHTML=S.tpls.map(t=>`<div class="blk" data-id="${t.id}"><input class="nm" value="${esc(t.name)}" placeholder="ชื่อแม่แบบ"><textarea placeholder="พิมพ์ข้อความ">${esc(t.text)}</textarea><div class="row"><button class="tg" data-t="{วันที่}">+ {วันที่}</button><button class="tg" data-t="{วันที่ย่อ}">+ {วันที่ย่อ}</button><button class="tg" data-t="{เวลา}">+ {เวลา}</button><button class="del">ลบ</button></div></div>`).join('');
 }
 function go(v){
   $('#v-main').hidden=v!=='main'; $('#v-set').hidden=v!=='set';
