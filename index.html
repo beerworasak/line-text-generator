@@ -156,7 +156,7 @@ async function send(){
   try{
     if(!window.liff||!liff.id)return copy();
     const msg=[{type:'text',text}];
-    if(liff.isInClient()){await liff.sendMessages(msg);toast('ส่งข้อความแล้ว')}
+    if(liff.isInClient()){await liff.sendMessages(msg);toast('ส่งข้อความแล้ว');liff.closeWindow()}
     else if(!liff.isLoggedIn()){liff.login()}
     else if(liff.isApiAvailable('shareTargetPicker')){if(await liff.shareTargetPicker(msg))toast('ส่งข้อความแล้ว')}
     else copy();
