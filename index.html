@@ -2,469 +2,915 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>โปรแกรมสร้างข้อความ</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8fafc">
+<title>ระบบสร้างข้อความ</title>
 
-  <!-- LINE LIFF SDK -->
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+:root {
+  --primary: #2563eb;
+  --green: #059669;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #172033;
+  --muted: #64748b;
+  --border: #e2e8f0;
+}
 
-    body {
-      margin: 0;
-      padding: 16px;
-      font-family: sans-serif;
-      background: #f1f5f9;
-      color: #1e293b;
-    }
+* { box-sizing: border-box; }
 
-    .container {
-      max-width: 650px;
-      margin: auto;
-    }
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
 
-    .card {
-      background: white;
-      padding: 18px;
-      margin-bottom: 16px;
-      border-radius: 14px;
-      box-shadow: 0 2px 8px #0000000d;
-    }
+header {
+  background: white;
+  padding: 18px;
+  border-bottom: 1px solid var(--border);
+}
 
-    h2 { margin-top: 0; }
+header h1 {
+  font-size: 20px;
+  margin: 0;
+}
 
-    label {
-      display: block;
-      margin: 12px 0 6px;
-      font-weight: bold;
-    }
+header p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 5px 0 0;
+}
 
-    input, textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 16px;
-    }
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 16px 14px 100px;
+}
 
-    textarea {
-      min-height: 120px;
-      resize: vertical;
-    }
+.page { display: none; }
+.page.active { display: block; }
 
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 11px 14px;
-      margin: 5px 3px 0 0;
-      font-size: 14px;
-      cursor: pointer;
-      background: #e2e8f0;
-    }
+.card {
+  background: var(--card);
+  padding: 17px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+}
 
-    .primary {
-      background: #2563eb;
-      color: white;
-    }
+h2 {
+  font-size: 17px;
+  margin: 0 0 14px;
+}
 
-    .send {
-      background: #059669;
-      color: white;
-    }
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 12px 0 6px;
+}
 
-    .danger {
-      background: #fee2e2;
-      color: #991b1b;
-    }
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 15px;
+  background: white;
+  color: var(--text);
+}
 
-    button:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
+textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.6;
+}
 
-    .status {
-      padding: 10px;
-      border-radius: 8px;
-      background: #eff6ff;
-      color: #1d4ed8;
-      font-size: 14px;
-      margin-top: 10px;
-      line-height: 1.5;
-    }
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #e2e8f0;
+  color: var(--text);
+}
 
-    .template {
-      padding: 12px;
-      border: 1px solid #e2e8f0;
-      border-radius: 9px;
-      margin-top: 10px;
-    }
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
 
-    .template-name {
-      font-weight: bold;
-      margin-bottom: 8px;
-    }
+.primary {
+  background: var(--primary);
+  color: white;
+}
 
-    .template-content {
-      color: #64748b;
-      font-size: 13px;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
+.green {
+  background: var(--green);
+  color: white;
+}
 
-    .hint {
-      color: #64748b;
-      font-size: 13px;
-      margin-top: 8px;
-    }
-  </style>
+.red {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.full { width: 100%; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.status {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13px;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+.status.ok {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.status.warn {
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.template {
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.template-name {
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.template-preview {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 55px;
+  overflow: hidden;
+}
+
+.template-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.template-actions button {
+  padding: 8px 11px;
+  font-size: 13px;
+}
+
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+  z-index: 10;
+}
+
+.nav-inner {
+  display: flex;
+  max-width: 650px;
+  width: 100%;
+  gap: 8px;
+}
+
+.nav button {
+  flex: 1;
+  background: transparent;
+  color: var(--muted);
+  padding: 10px 5px;
+}
+
+.nav button.active {
+  color: var(--primary);
+  background: #eff6ff;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+  padding: 20px 5px;
+}
+
+.token {
+  display: inline-block;
+  background: #eff6ff;
+  color: #1d4ed8;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin: 3px;
+}
+
+</style>
 </head>
 
 <body>
-<div class="container">
 
-  <h2>โปรแกรมสร้างข้อความ</h2>
+<header>
+  <h1>ระบบสร้างข้อความ</h1>
+  <p>จัดการแม่แบบและสร้างข้อความเพื่อส่งผ่าน LINE</p>
+</header>
 
-  <div id="liffStatus" class="status">
-    กำลังเชื่อมต่อ LINE...
+<main>
+
+  <!-- PAGE 1: USE -->
+  <section id="usePage" class="page active">
+
+    <div class="card">
+      <h2>เลือกแม่แบบข้อความ</h2>
+      <div id="useTemplateList"></div>
+    </div>
+
+    <div class="card">
+      <h2>ข้อความของคุณ</h2>
+
+      <textarea id="result"
+        placeholder="เลือกแม่แบบ หรือพิมพ์ข้อความที่ต้องการ..."></textarea>
+
+      <div class="actions">
+        <button class="primary" onclick="fillDateTime()">
+          เติมวันที่และเวลา
+        </button>
+
+        <button onclick="copyText()">
+          คัดลอกข้อความ
+        </button>
+      </div>
+
+      <div class="hint" style="margin-top:10px">
+        สามารถแก้ไขข้อความก่อนส่งได้
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>ส่งข้อความ</h2>
+
+      <button id="sendButton"
+        class="green full"
+        onclick="sendToLine()"
+        disabled>
+        ส่งเข้าแชท LINE นี้
+      </button>
+
+      <div id="sendStatus" class="hint"></div>
+    </div>
+
+  </section>
+
+
+  <!-- PAGE 2: SETTINGS -->
+  <section id="settingsPage" class="page">
+
+    <div class="card">
+      <h2 id="formTitle">เพิ่มแม่แบบใหม่</h2>
+
+      <label>ชื่อแม่แบบ</label>
+      <input id="templateName"
+        placeholder="เช่น รายงานประจำวัน">
+
+      <label>เนื้อหาแม่แบบ</label>
+      <textarea id="templateContent"
+        placeholder="พิมพ์ข้อความที่ต้องการ..."></textarea>
+
+      <label>ตัวแปรที่ใช้ได้</label>
+
+      <div>
+        <span class="token">{date} วันที่</span>
+        <span class="token">{time} เวลา</span>
+        <span class="token">{datetime} วันที่และเวลา</span>
+        <span class="token">{day} วัน</span>
+      </div>
+
+      <p class="hint">
+        ตัวอย่าง: วันนี้วันที่ {date} เวลา {time} น.
+      </p>
+
+      <div class="actions">
+        <button class="primary" onclick="saveTemplate()">
+          บันทึกแม่แบบ
+        </button>
+
+        <button onclick="clearForm()">
+          ล้างฟอร์ม
+        </button>
+      </div>
+
+      <div id="formStatus" class="hint"></div>
+    </div>
+
+    <div class="card">
+      <h2>จัดการแม่แบบ</h2>
+
+      <div id="manageTemplateList"></div>
+
+      <div class="actions">
+        <button onclick="exportData()">ส่งออกข้อมูล</button>
+
+        <button onclick="document.getElementById('importFile').click()">
+          นำเข้าข้อมูล
+        </button>
+
+        <input id="importFile"
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onchange="importData(event)">
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="nav">
+  <div class="nav-inner">
+
+    <button id="useNav"
+      class="active"
+      onclick="showPage('use')">
+      ◉ ใช้งาน
+    </button>
+
+    <button id="settingsNav"
+      onclick="showPage('settings')">
+      ⚙ ตั้งค่าแม่แบบ
+    </button>
+
   </div>
+</nav>
 
-  <!-- Create template -->
-  <section class="card">
-    <h2>สร้างแม่แบบข้อความ</h2>
-
-    <label>ชื่อแม่แบบ</label>
-    <input id="templateName" placeholder="เช่น รายงานประจำวัน">
-
-    <label>เนื้อหา</label>
-    <textarea id="templateContent"
-      placeholder="พิมพ์ข้อความที่ต้องการ..."></textarea>
-
-    <p class="hint">
-      ตัวแปรที่ใช้ได้: {date} {time} {datetime} {day}
-    </p>
-
-    <button class="primary" onclick="saveTemplate()">
-      บันทึกแม่แบบ
-    </button>
-
-    <button onclick="clearForm()">ล้างข้อมูล</button>
-
-    <div id="formStatus" class="hint"></div>
-  </section>
-
-  <!-- Template list -->
-  <section class="card">
-    <h2>แม่แบบของฉัน</h2>
-    <div id="templateList"></div>
-  </section>
-
-  <!-- Generated text -->
-  <section class="card">
-    <h2>ข้อความที่สร้างแล้ว</h2>
-
-    <textarea id="result"
-      placeholder="เลือกแม่แบบหรือพิมพ์ข้อความที่นี่"></textarea>
-
-    <button class="primary" onclick="generateText()">
-      เติมวันที่และเวลา
-    </button>
-
-    <button onclick="copyText()">
-      คัดลอก
-    </button>
-
-    <button id="sendButton" class="send"
-      onclick="sendToCurrentChat()" disabled>
-      ส่งเข้าแชท LINE นี้
-    </button>
-
-    <div id="sendStatus" class="hint"></div>
-  </section>
-
-</div>
 
 <script>
-  // LIFF configuration
-  const LIFF_ID = "2013045298-wgIOlgrd";
 
-  const STORAGE_KEY = "my_line_templates";
+// ========================================
+// CONFIGURATION
+// ========================================
 
-  let templates = JSON.parse(
-    localStorage.getItem(STORAGE_KEY) || "[]"
+const LIFF_ID = "2013045298-wgIOlgrd";
+const STORAGE_KEY = "my_line_templates_v2";
+
+let templates = loadTemplates();
+let editingId = null;
+let liffReady = false;
+let chatAvailable = false;
+
+
+// ========================================
+// PAGE NAVIGATION
+// ========================================
+
+function showPage(page) {
+
+  document.getElementById("usePage").classList.toggle(
+    "active", page === "use"
   );
 
-  let editingId = null;
-  let liffReady = false;
-  let chatAvailable = false;
+  document.getElementById("settingsPage").classList.toggle(
+    "active", page === "settings"
+  );
 
-  // Save templates
-  function saveData() {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(templates)
+  document.getElementById("useNav").classList.toggle(
+    "active", page === "use"
+  );
+
+  document.getElementById("settingsNav").classList.toggle(
+    "active", page === "settings"
+  );
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
+// ========================================
+// STORAGE
+// ========================================
+
+function loadTemplates() {
+  try {
+    const data = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "[]"
     );
+
+    return Array.isArray(data) ? data : [];
+
+  } catch {
+    return [];
+  }
+}
+
+function saveData() {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(templates)
+  );
+}
+
+
+// ========================================
+// DATE AND TIME
+// ========================================
+
+function getDateValues() {
+
+  const now = new Date();
+
+  const date = new Intl.DateTimeFormat("th-TH", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(now);
+
+  const time = new Intl.DateTimeFormat("th-TH", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  }).format(now);
+
+  const day = new Intl.DateTimeFormat("th-TH", {
+    weekday: "long"
+  }).format(now);
+
+  return {
+    date,
+    time,
+    datetime: `${date} เวลา ${time} น.`,
+    day
+  };
+}
+
+function replaceVariables(text) {
+
+  const values = getDateValues();
+
+  return String(text).replace(
+    /\{(date|time|datetime|day)\}/g,
+    (match, key) => values[key]
+  );
+}
+
+function fillDateTime() {
+
+  const result = document.getElementById("result");
+
+  result.value = replaceVariables(result.value);
+
+  document.getElementById("sendStatus").textContent =
+    "เติมวันที่และเวลาแล้ว";
+}
+
+
+// ========================================
+// TEMPLATE MANAGEMENT
+// ========================================
+
+function saveTemplate() {
+
+  const name = document.getElementById("templateName").value.trim();
+
+  const content = document.getElementById("templateContent").value;
+
+  if (!name || !content.trim()) {
+    document.getElementById("formStatus").textContent =
+      "กรุณากรอกชื่อและเนื้อหาแม่แบบ";
+
+    return;
   }
 
-  // Thai date and time
-  function getDateValues() {
-    const now = new Date();
+  if (editingId !== null) {
 
-    const date = new Intl.DateTimeFormat("th-TH", {
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    }).format(now);
+    const item = templates.find(x => x.id === editingId);
 
-    const time = new Intl.DateTimeFormat("th-TH", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false
-    }).format(now);
+    if (item) {
+      item.name = name;
+      item.content = content;
+    }
 
-    const day = new Intl.DateTimeFormat("th-TH", {
-      weekday: "long"
-    }).format(now);
+  } else {
 
-    return {
-      date,
-      time,
-      datetime: `${date} เวลา ${time} น.`,
-      day
+    templates.push({
+      id: crypto.randomUUID(),
+      name,
+      content
+    });
+
+  }
+
+  saveData();
+  renderTemplates();
+  clearForm();
+
+  document.getElementById("formStatus").textContent =
+    "บันทึกแม่แบบเรียบร้อยแล้ว";
+}
+
+function editTemplate(id) {
+
+  const item = templates.find(x => x.id === id);
+
+  if (!item) return;
+
+  editingId = id;
+
+  document.getElementById("templateName").value = item.name;
+
+  document.getElementById("templateContent").value = item.content;
+
+  document.getElementById("formTitle").textContent =
+    "แก้ไขแม่แบบ";
+
+  document.getElementById("formStatus").textContent =
+    "กำลังแก้ไขแม่แบบ";
+
+  showPage("settings");
+}
+
+function deleteTemplate(id) {
+
+  if (!confirm("ต้องการลบแม่แบบนี้หรือไม่?")) return;
+
+  templates = templates.filter(x => x.id !== id);
+
+  if (editingId === id) clearForm();
+
+  saveData();
+  renderTemplates();
+}
+
+function clearForm() {
+
+  editingId = null;
+
+  document.getElementById("templateName").value = "";
+  document.getElementById("templateContent").value = "";
+
+  document.getElementById("formTitle").textContent =
+    "เพิ่มแม่แบบใหม่";
+
+  document.getElementById("formStatus").textContent = "";
+}
+
+
+// ========================================
+// RENDER TEMPLATES
+// ========================================
+
+function renderTemplates() {
+
+  const useList = document.getElementById("useTemplateList");
+  const manageList = document.getElementById("manageTemplateList");
+
+  useList.replaceChildren();
+  manageList.replaceChildren();
+
+  if (templates.length === 0) {
+
+    useList.textContent = "ยังไม่มีแม่แบบ กรุณาเพิ่มแม่แบบในหน้าตั้งค่า";
+
+    manageList.textContent = "ยังไม่มีแม่แบบ";
+
+    return;
+  }
+
+  templates.forEach(item => {
+
+    // Use page
+    const useBox = document.createElement("div");
+    useBox.className = "template";
+
+    const useName = document.createElement("div");
+    useName.className = "template-name";
+    useName.textContent = item.name;
+
+    const usePreview = document.createElement("div");
+    usePreview.className = "template-preview";
+    usePreview.textContent = item.content;
+
+    const useButton = document.createElement("button");
+    useButton.className = "primary full";
+    useButton.textContent = "เลือกแม่แบบนี้";
+
+    useButton.onclick = () => {
+
+      document.getElementById("result").value =
+        replaceVariables(item.content);
+
+      document.getElementById("sendStatus").textContent =
+        "สร้างข้อความจากแม่แบบแล้ว";
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
+
+    useBox.append(useName, usePreview, useButton);
+    useList.append(useBox);
+
+
+    // Settings page
+    const manageBox = document.createElement("div");
+    manageBox.className = "template";
+
+    const manageName = document.createElement("div");
+    manageName.className = "template-name";
+    manageName.textContent = item.name;
+
+    const managePreview = document.createElement("div");
+    managePreview.className = "template-preview";
+    managePreview.textContent = item.content;
+
+    const actions = document.createElement("div");
+    actions.className = "template-actions";
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "แก้ไข";
+    editButton.onclick = () => editTemplate(item.id);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "red";
+    deleteButton.textContent = "ลบ";
+    deleteButton.onclick = () => deleteTemplate(item.id);
+
+    actions.append(editButton, deleteButton);
+
+    manageBox.append(manageName, managePreview, actions);
+    manageList.append(manageBox);
+
+  });
+}
+
+
+// ========================================
+// COPY TEXT
+// ========================================
+
+async function copyText() {
+
+  const text = document.getElementById("result").value;
+
+  if (!text.trim()) {
+    alert("ไม่มีข้อความให้คัดลอก");
+    return;
   }
 
-  // Replace template variables
-  function generateText() {
-    const values = getDateValues();
+  try {
 
-    const text = document.getElementById("result").value;
+    await navigator.clipboard.writeText(text);
 
-    document.getElementById("result").value =
-      text.replace(
-        /\{(date|time|datetime|day)\}/g,
-        (match, key) => values[key]
-      );
+    document.getElementById("sendStatus").textContent =
+      "คัดลอกข้อความแล้ว";
+
+  } catch (error) {
+
+    document.getElementById("result").select();
+
+    document.getElementById("sendStatus").textContent =
+      "กรุณาคัดลอกข้อความที่เลือกด้วยตนเอง";
   }
+}
 
-  // Save or update template
-  function saveTemplate() {
-    const name = document.getElementById("templateName").value.trim();
-    const content = document.getElementById("templateContent").value;
 
-    if (!name || !content.trim()) {
-      alert("กรุณากรอกชื่อและเนื้อหา");
+// ========================================
+// EXPORT / IMPORT
+// ========================================
+
+function exportData() {
+
+  const blob = new Blob(
+    [JSON.stringify(templates, null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "message-templates.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+async function importData(event) {
+
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  try {
+
+    const imported = JSON.parse(await file.text());
+
+    if (!Array.isArray(imported)) {
+      throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");
+    }
+
+    const valid = imported.every(item =>
+      item &&
+      typeof item.name === "string" &&
+      typeof item.content === "string"
+    );
+
+    if (!valid) {
+      throw new Error("ข้อมูลแม่แบบไม่ถูกต้อง");
+    }
+
+    if (!confirm(`นำเข้า ${imported.length} แม่แบบหรือไม่?`)) {
       return;
     }
 
-    if (editingId !== null) {
-      const item = templates.find(x => x.id === editingId);
+    imported.forEach(item => {
 
-      if (item) {
-        item.name = name;
-        item.content = content;
-      }
-
-      editingId = null;
-
-    } else {
       templates.push({
-        id: Date.now().toString(),
-        name,
-        content
+        id: crypto.randomUUID(),
+        name: item.name,
+        content: item.content
       });
-    }
+
+    });
 
     saveData();
     renderTemplates();
-    clearForm();
 
     document.getElementById("formStatus").textContent =
-      "บันทึกเรียบร้อยแล้ว";
+      "นำเข้าข้อมูลเรียบร้อยแล้ว";
+
+  } catch (error) {
+
+    alert("นำเข้าไม่สำเร็จ: " + error.message);
+
+  } finally {
+
+    event.target.value = "";
   }
+}
 
-  // Clear form
-  function clearForm() {
-    editingId = null;
 
-    document.getElementById("templateName").value = "";
-    document.getElementById("templateContent").value = "";
-  }
+// ========================================
+// LINE LIFF
+// ========================================
 
-  // Render template list
-  function renderTemplates() {
-    const list = document.getElementById("templateList");
+async function initializeLiff() {
 
-    list.replaceChildren();
+  const status = document.getElementById("liffStatus");
 
-    if (templates.length === 0) {
-      list.textContent = "ยังไม่มีแม่แบบข้อความ";
-      return;
-    }
+  try {
 
-    templates.forEach(item => {
-      const box = document.createElement("div");
-      box.className = "template";
-
-      const name = document.createElement("div");
-      name.className = "template-name";
-      name.textContent = item.name;
-
-      const content = document.createElement("div");
-      content.className = "template-content";
-      content.textContent = item.content;
-
-      const useButton = document.createElement("button");
-      useButton.className = "primary";
-      useButton.textContent = "ใช้แม่แบบ";
-      useButton.onclick = () => {
-        document.getElementById("result").value =
-          replaceVariables(item.content);
-      };
-
-      const editButton = document.createElement("button");
-      editButton.textContent = "แก้ไข";
-      editButton.onclick = () => {
-        editingId = item.id;
-
-        document.getElementById("templateName").value = item.name;
-        document.getElementById("templateContent").value = item.content;
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      };
-
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "danger";
-      deleteButton.textContent = "ลบ";
-      deleteButton.onclick = () => {
-        if (!confirm("ต้องการลบแม่แบบนี้หรือไม่?")) return;
-
-        templates = templates.filter(x => x.id !== item.id);
-
-        saveData();
-        renderTemplates();
-      };
-
-      box.append(name, content, useButton, editButton, deleteButton);
-      list.appendChild(box);
+    await liff.init({
+      liffId: LIFF_ID
     });
-  }
 
-  // Replace variables in a template
-  function replaceVariables(text) {
-    const values = getDateValues();
+    liffReady = true;
 
-    return text.replace(
-      /\{(date|time|datetime|day)\}/g,
-      (match, key) => values[key]
-    );
-  }
+    if (!liff.isInClient()) {
 
-  // Copy text
-  async function copyText() {
-    const text = document.getElementById("result").value;
-
-    if (!text) {
-      alert("ไม่มีข้อความให้คัดลอก");
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(text);
-
-      document.getElementById("sendStatus").textContent =
-        "คัดลอกข้อความแล้ว";
-
-    } catch (error) {
-      alert("ไม่สามารถคัดลอกอัตโนมัติได้");
-    }
-  }
-
-  // Initialize LIFF
-  async function initializeLiff() {
-    const status = document.getElementById("liffStatus");
-
-    try {
-      await liff.init({ liffId: LIFF_ID });
-
-      liffReady = true;
-
-      if (!liff.isInClient()) {
-        status.textContent =
-          "กรุณาเปิดโปรแกรมผ่านแอป LINE เพื่อส่งข้อความ";
-        return;
-      }
-
-      const context = liff.getContext();
-
-      chatAvailable = context &&
-        ["utou", "group", "room"].includes(context.type);
-
-      if (chatAvailable) {
-        status.textContent =
-          "เชื่อมต่อ LINE แล้ว พร้อมส่งข้อความเข้าห้องแชทนี้";
-
-        document.getElementById("sendButton").disabled = false;
-
-      } else {
-        status.textContent =
-          "ไม่พบห้องแชทที่รองรับ กรุณาเปิดโปรแกรมจากห้องแชท LINE";
-      }
-
-    } catch (error) {
-      console.error(error);
+      status.className = "status warn";
 
       status.textContent =
-        "เชื่อมต่อ LINE ไม่สำเร็จ กรุณาตรวจสอบ LIFF ID และการตั้งค่า";
-    }
-  }
+        "เปิดจากเบราว์เซอร์ภายนอก กรุณาเปิดโปรแกรมผ่าน LINE เพื่อส่งข้อความ";
 
-  // Send message to the chat that opened this LIFF app
-  async function sendToCurrentChat() {
-    const text = document.getElementById("result").value.trim();
-    const status = document.getElementById("sendStatus");
-    const button = document.getElementById("sendButton");
-
-    if (!text) {
-      status.textContent = "กรุณาสร้างข้อความก่อนส่ง";
       return;
     }
 
-    if (!liffReady || !chatAvailable || !liff.isInClient()) {
+    const context = liff.getContext();
+
+    chatAvailable = context &&
+      ["utou", "group", "room"].includes(context.type);
+
+    if (chatAvailable) {
+
+      status.className = "status ok";
+
+      status.textContent =
+        "เชื่อมต่อ LINE แล้ว พร้อมส่งข้อความ";
+
+      document.getElementById("sendButton").disabled = false;
+
+    } else {
+
+      status.className = "status warn";
+
       status.textContent =
         "กรุณาเปิดโปรแกรมจากห้องแชท LINE ที่รองรับ";
-      return;
     }
 
-    button.disabled = true;
-    status.textContent = "กำลังส่งข้อความ...";
+  } catch (error) {
 
-    try {
-      await liff.sendMessages([
-        {
-          type: "text",
-          text: text
-        }
-      ]);
+    console.error(error);
 
-      status.textContent = "ส่งข้อความเรียบร้อยแล้ว";
+    status.className = "status warn";
 
-    } catch (error) {
-      console.error(error);
+    status.textContent =
+      "เชื่อมต่อ LINE ไม่สำเร็จ กรุณาตรวจสอบ LIFF ID และการตั้งค่า";
+  }
+}
 
-      status.textContent =
-        "ส่งไม่สำเร็จ กรุณาเปิด LIFF ใหม่จากห้องแชท และตรวจสอบสิทธิ์ chat_message.write";
 
-    } finally {
-      button.disabled = false;
-    }
+// ========================================
+// SEND MESSAGE
+// ========================================
+
+async function sendToLine() {
+
+  const text = document.getElementById("result").value.trim();
+
+  const status = document.getElementById("sendStatus");
+
+  const button = document.getElementById("sendButton");
+
+  if (!text) {
+
+    status.textContent = "กรุณาสร้างข้อความก่อนส่ง";
+
+    return;
   }
 
-  // Start application
-  renderTemplates();
-  initializeLiff();
+  if (!liffReady || !chatAvailable || !liff.isInClient()) {
+
+    status.textContent =
+      "ไม่สามารถส่งได้ กรุณาเปิดจากห้องแชท LINE";
+
+    return;
+  }
+
+  button.disabled = true;
+
+  status.textContent = "กำลังส่งข้อความ...";
+
+  try {
+
+    await liff.sendMessages([
+      {
+        type: "text",
+        text: text
+      }
+    ]);
+
+    status.textContent =
+      "ส่งข้อความเรียบร้อยแล้ว";
+
+  } catch (error) {
+
+    console.error(error);
+
+    status.textContent =
+      "ส่งไม่สำเร็จ กรุณาเปิด LIFF ใหม่จากห้องแชท และตรวจสอบสิทธิ์ chat_message.write";
+
+  } finally {
+
+    button.disabled = false;
+  }
+}
+
+
+// ========================================
+// START
+// ========================================
+
+renderTemplates();
+initializeLiff();
 
 </script>
+
 </body>
 </html>
